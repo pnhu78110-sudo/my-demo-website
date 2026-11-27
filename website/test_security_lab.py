@@ -26,11 +26,11 @@ class SecurityLabTests(SimpleTestCase):
                 view(RequestFactory().get("/"), *args)
 
     @override_settings(DEBUG=True)
-    def test_sql_injection_returns_other_accounts(self):
+    def test_sql_injection_does_not_return_other_accounts(self):
         normal = sql_injection(RequestFactory().get("/", {"username": "alice"}))
         self.assertEqual(len(json.loads(normal.content)["accounts"]), 1)
         injected = sql_injection(RequestFactory().get("/", {"username": "' OR '1'='1"}))
-        self.assertEqual(len(json.loads(injected.content)["accounts"]), 2)
+        self.assertEqual(len(json.loads(injected.content)["accounts"]), 0)
 
     @override_settings(DEBUG=True)
     def test_invoice_id_exposes_another_demo_users_invoice(self):

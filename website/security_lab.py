@@ -34,10 +34,9 @@ def sql_injection(request):
             [("alice", "reader"), ("admin", "administrator")],
         )
         username = request.GET.get("username", "alice")
-        # INTENTIONAL SQL INJECTION: fix by binding username as a parameter.
-        query = "SELECT username, role FROM accounts WHERE username = '%s'" % username
+        query = "SELECT username, role FROM accounts WHERE username = ?"
         try:
-            rows = connection.execute(query).fetchall()
+            rows = connection.execute(query, (username,)).fetchall()
         except sqlite3.Error:
             return JsonResponse({"error": "Invalid lab query"}, status=400)
         return JsonResponse({"accounts": rows})
